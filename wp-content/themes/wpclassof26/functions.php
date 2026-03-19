@@ -31,11 +31,12 @@ function my_register_cakes_post_type() {
         'public' => true,
         'has_archive' => true,
         'show_in_rest' => true, // important for Gutenberg + REST API
-        'menu_icon' => 'dashicons-carrot',
+        'menu_icon' => 'dashicons-buddicons-community',
         'supports' => ['title', 'editor', 'thumbnail', 'excerpt'],
         'rewrite' => ['slug' => 'cakes'],
     ]);
 }
 add_action('init', 'my_register_cakes_post_type');
+
 ?>
 
