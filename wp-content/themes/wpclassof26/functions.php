@@ -38,5 +38,60 @@ function my_register_cakes_post_type() {
 }
 add_action('init', 'my_register_cakes_post_type');
 
+
+// 1. Redirect users after login
+add_filter('login_redirect', function ($redirect_to, $request, $user) {
+
+    if (!($user instanceof WP_User)) {
+        return $redirect_to;
+    }
+
+    // Users who can edit posts (admin, editor, author)
+    if (user_can($user, 'edit_posts')) {
+        return admin_url();
+    }
+
+    // Subscribers go to homepage (change if needed)
+    return home_url('/');
+}, 10, 3);
+
+
+
+// 2. Redirect after login
+add_filter('login_redirect', function ($redirect_to, $request, $user) {
+
+    if (!($user instanceof WP_User)) {
+        return $redirect_to;
+    }
+
+    // Subscribers go to homepage after login
+    if (in_array('subscriber', (array) $user->roles, true)) {
+        return home_url('/');
+    }
+
+    // Admins/editors/authors go to dashboard
+    return admin_url();
+
+}, 10, 3);
+
+
+// 3. Dynamic menu: Login / Dashboard / Logout
+add_filter('wp_nav_menu_items', function ($items, $args) {
+
+    if (is_user_logged_in()) {
+
+        $items .= '<li><a href="' . esc_url(admin_url()) . '">Dashboard</a></li>';
+        $items .= '<li><a href="' . esc_url(wp_logout_url(home_url('/'))) . '">Logout</a></li>';
+
+    } else {
+
+        $items .= '<li><a href="' . esc_url(wp_login_url(home_url('/'))) . '">Login</a></li>';
+    }
+
+    return $items;
+
+}, 10, 2);
+
+
 ?>
 
